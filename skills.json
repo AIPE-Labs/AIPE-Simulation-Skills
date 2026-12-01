@@ -223,7 +223,7 @@
       "external_licence_required": false,
       "open_alternative": null,
       "limitations": [
-        "Level 1 ideal and Level 2 behavioural DAB models are executed and cross-checked analytically; manufacturer device models require per-model compatibility and licence review before any device-level fidelity claim.",
+        "The executed dual-active-bridge models (Level 1 ideal, Level 2 behavioural) are in AIPE-Electrical-Design; this skill ships one ideal buck netlist. Manufacturer device models require per-model compatibility and licence review before any device-level fidelity claim.",
         "ngspice must be installed separately (portable Windows build via AIPE_TOOLS_DIR/AIPE_NGSPICE)."
       ],
       "inputs": [

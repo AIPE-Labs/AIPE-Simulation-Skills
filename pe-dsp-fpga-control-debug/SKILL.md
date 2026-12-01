@@ -45,21 +45,23 @@ Load only what is needed:
 
 ## Executable AIPE Baseline
 
-The repository package `aipe_simulation.control` (`src/aipe_simulation/control/`) is a host-side digital
-single-phase-shift control baseline for the AIPE 10 kW dual active bridge: a discrete SPS modulator model
-(command/slew limits, timer quantisation with coarse clock and high-resolution step, dead time, shadow-register
-updates, eight gate signals cross-checked against the ngspice gate timing), a cycle-averaged plant with explicit
-assumptions, PI and 2P2Z (DF22) compensators with z-plane crossover and phase-margin evaluation including
-computation and measurement delays, a closed-loop host simulation (soft start, load and set-point steps, power
-reversal, current limit, fault trip with latch, shutdown) and an ngspice Level 1 cross-check. The verifiable
+[AIPE-Electrical-Design](https://github.com/AIPE-Labs/AIPE-Electrical-Design) (package `aipe_electrical`,
+v0.3.0 or newer; part of this repository up to v0.2.1) contains a host-side digital single-phase-shift
+control baseline for the AIPE 10 kW dual active bridge: a discrete SPS modulator model (command/slew limits,
+timer quantisation with coarse clock and high-resolution step, dead time, shadow-register updates, eight gate
+signals cross-checked against the ngspice gate timing), a cycle-averaged plant with explicit assumptions, PI
+and 2P2Z (DF22) compensators with z-plane crossover and phase-margin evaluation including computation and
+measurement delays, a closed-loop host simulation (soft start, load and set-point steps, power reversal,
+current limit, fault trip with latch, shutdown) and an ngspice Level 1 cross-check. The verifiable
 specification with sampling rates, ISR timing budget, PWM configuration, coefficient derivation, protection
-thresholds and sequences is `docs/dab-sps-control-spec.md` at the repository root. Use it to check timing
-budgets, coefficient derivations and phase-register resolution before touching a target. No firmware has been
-built or executed on hardware; TI reference values quoted there are TI's published figures, not AIPE results.
+thresholds and sequences is `docs/dab-control.md` in that repository. Use it to check timing budgets,
+coefficient derivations and phase-register resolution before touching a target. No firmware has been built
+or executed on hardware; TI reference values quoted there are TI's published figures, not AIPE results.
 
 ```sh
-aipe-sim control design
-aipe-sim control simulate --out dab-control-baseline
+pip install "aipe-electrical[sim,plot] @ git+https://github.com/AIPE-Labs/AIPE-Electrical-Design@v0.3.0"
+aipe-electrical dab-control design
+aipe-electrical dab-control simulate --out dab-control-baseline
 ```
 
 ## Default Answer Structure

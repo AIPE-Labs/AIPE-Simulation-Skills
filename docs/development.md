@@ -22,9 +22,10 @@ python scripts/update_readme.py
 python scripts/validate_skills.py
 ```
 
-`scripts/update_readme.py` scans all `*/SKILL.md` files, `skills.json` and the package version in
-`pyproject.toml` to regenerate `README.md` deterministically. `scripts/validate_skills.py` checks metadata,
-references, UI metadata and README freshness. Planned skills are listed from `PLANNED_SKILLS` in
+`scripts/update_readme.py` scans all `*/SKILL.md` files, `skills.json` and the `VERSION` file to regenerate
+`README.md` deterministically. `scripts/validate_skills.py` checks metadata, references, UI metadata, README
+freshness, that `CHANGELOG.md` has a section for the version, and that nothing refers to the Python package
+that moved to AIPE-Electrical-Design as if it were still here. Planned skills are listed from `PLANNED_SKILLS` in
 `scripts/update_readme.py`; the section is omitted while that list is empty.
 
 ## Repository convention
@@ -56,7 +57,7 @@ Create an isolated Python environment, install `pe-python-control-analysis/requi
 
 ```sh
 python pe-python-control-analysis/scripts/buck_control.py --output buck-result.json
-python -m pytest -q tests/
+python -m unittest discover -s tests -v
 ```
 
 The synthetic averaged buck example checks numerical behaviour with python-control; it claims no hardware
@@ -65,7 +66,14 @@ explicitly skip when ngspice is absent.
 
 ## Automation
 
-GitHub Actions runs the README freshness and skill validation checks (`.github/workflows/readme-freshness.yml`)
-and the package tests with ngspice installed (`.github/workflows/tests.yml`) on push and pull request. If the
-README is stale after a skill or metadata update, the CI check fails and tells the contributor to run
-`python scripts/update_readme.py`.
+GitHub Actions (`.github/workflows/readme-freshness.yml`, workflow `Skills Validation`) runs on push and pull
+request: the README freshness and skill validation checks, and the two skill examples with python-control and
+ngspice installed (the job fails if a test is skipped). If the README is stale after a skill or metadata
+update, the check fails and tells the contributor to run `python scripts/update_readme.py`.
+
+## Releases
+
+Nobody tags by hand. To release, a pull request changes `VERSION` and adds a `## <version> — <date>` section
+to `CHANGELOG.md` (and regenerates the README). When it is merged and `Skills Validation` has succeeded on
+`main`, the `Release` workflow (`.github/workflows/release.yml`) creates the tag `v<version>` at that commit
+and a GitHub Release with that changelog section as notes. It does nothing if the tag exists.
