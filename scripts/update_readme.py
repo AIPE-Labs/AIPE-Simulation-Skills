@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generate README.md from skill metadata and package metadata.
+"""Generate README.md from skill metadata and the repository version.
 
 The README follows the AIPE README template (Features / Installation / Usage /
 Project Information / Documentation) with one generated section, the skill
-catalogue, built from ``*/SKILL.md`` and ``skills.json``. The package version
-is read from ``pyproject.toml`` so the README cannot drift from the release.
+catalogue, built from ``*/SKILL.md`` and ``skills.json``. The version is read
+from the ``VERSION`` file so the README cannot drift from the release.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
-PYPROJECT = ROOT / "pyproject.toml"
+VERSION_FILE = ROOT / "VERSION"
 
 PLANNED_SKILLS: list[dict[str, str]] = []
 
@@ -43,12 +43,12 @@ def first_heading(path: Path) -> str:
     return path.parent.name
 
 
-def package_version() -> str:
-    """Return the ``[project]`` version from pyproject.toml (tomllib needs Python 3.11)."""
-    match = re.search(r'^version\s*=\s*"([^"]+)"', PYPROJECT.read_text(encoding="utf-8"), re.MULTILINE)
-    if not match:
-        raise ValueError("pyproject.toml declares no [project] version")
-    return match.group(1)
+def repository_version() -> str:
+    """Return the version in the ``VERSION`` file (one line, ``MAJOR.MINOR.PATCH``)."""
+    version = VERSION_FILE.read_text(encoding="utf-8").strip()
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise ValueError(f"VERSION must hold MAJOR.MINOR.PATCH, got {version!r}")
+    return version
 
 
 def skill_rows() -> list[dict[str, str]]:
@@ -76,7 +76,7 @@ def skill_rows() -> list[dict[str, str]]:
 
 def generate() -> str:
     rows = skill_rows()
-    version = package_version()
+    version = repository_version()
 
     active_table = "\n".join(
         [
@@ -105,58 +105,53 @@ def generate() -> str:
 
     return f"""# AIPE — Simulation Skills
 
-AIPE Simulation Skills is the simulation workflow collection of **AI for Power Engineering**. It pairs
-{len(rows)} agent skills - procedural `SKILL.md` workflows for circuit, control, CAD, PCB and field-analysis
-tools - with an installable Python package, `aipe_simulation`, that executes real ngspice experiments and
-analyses the resulting waveforms. Open-source tools (ngspice, python-control, FreeCAD, KiCad, Gmsh/Elmer)
-are the default path; LTspice, PLECS, MATLAB/Simulink, SIMetrix/SIMPLIS, ANSYS and COMSOL remain optional,
-externally licensed integrations. Contracts come from AIPE-Core; the manifest is indexed by AIPE-Registry.
+AIPE Simulation Skills is the collection of simulation-tool usage skills of **AI for Power Engineering**:
+{len(rows)} procedural `SKILL.md` workflows that tell an agent how to use circuit, control, CAD, PCB and
+field-analysis tools on a power-electronics problem. Open-source tools (ngspice, python-control, FreeCAD,
+KiCad, Gmsh/Elmer) are the default path; LTspice, PLECS, MATLAB/Simulink, SIMetrix/SIMPLIS, ANSYS and COMSOL
+remain optional, externally licensed integrations. Contracts come from AIPE-Core; the manifest is indexed by
+AIPE-Registry.
+
+**Where the code went.** Up to v0.2.1 this repository also contained the Python package `aipe_simulation`
+(executed ngspice simulation of the dual active bridge, waveform analysis, control design; command
+`aipe-sim`). From v0.3.0 that code lives in
+[AIPE-Electrical-Design](https://github.com/AIPE-Labs/AIPE-Electrical-Design) v0.3.0 as part of
+`aipe_electrical` (`pip install "aipe-electrical[sim]"`, command `aipe-electrical`), next to the analytical
+model it is checked against. Its changelog maps every old import and command to the new one. The last
+version of this repository with the package is the tag `v0.2.1`.
 
 ## Features
 
 - {len(rows)} skills with maturity and tool-access classification in `skills.json`; procedures live in each
-  skill's `references/`. A skill is a written procedure for an agent: only the ngspice and python-control
-  skills are backed by code that this repository executes
-- `aipe_simulation.ngspice`: locates and qualifies ngspice, runs batch netlists, parses raw files
-- `aipe_simulation.dab`: typed `DabCircuitSpec`, single-phase-shift gating, ideal (Level 1) and behavioural
-  (Level 2) dual-active-bridge netlists, runner writing netlist, log, raw data, HDF5 waveforms and
-  `summary.json`
-- `aipe_simulation.waveforms`: HDF5 waveform dataset, steady-state detection, RMS/peak/power metrics,
-  per-switch turn-off currents, ZVS conditions, volt-second and energy balances
-- `aipe_simulation.control`: host-side single-phase-shift control baseline verified against ngspice runs
+  skill's `references/`. A skill is a written procedure for an agent, not a program
+- Two small runnable examples that belong to skills and are executed in CI: an averaged buck loop with
+  python-control (`pe-python-control-analysis`) and an ideal switched buck netlist for ngspice
+  (`pe-ngspice-switching-validation`)
 - Deterministic README generation and skill validation enforced in CI
 
 ## Installation
 
-Python 3.10 or newer; numpy, h5py and PyYAML are installed with the package. Executing a simulation needs
-ngspice on `PATH` (`sudo apt-get install ngspice` on Ubuntu, or the official Windows build with
-`AIPE_NGSPICE` pointing at `ngspice_con.exe`); without it the solver tests skip. The open control example
-needs `pe-python-control-analysis/requirements.txt`. No vendor software, device model or library is bundled:
-a skill that names LTspice, PLECS, MATLAB/Simulink, SIMetrix/SIMPLIS, ANSYS or COMSOL needs your own
-installation and licence of that tool.
+Nothing to install for the skills themselves: they are Markdown. The two examples need Python 3.10 or
+newer with `pe-python-control-analysis/requirements.txt`, and ngspice on `PATH` for the netlist
+(`sudo apt-get install ngspice` on Ubuntu). No vendor software, device model or library is bundled: a skill
+that names LTspice, PLECS, MATLAB/Simulink, SIMetrix/SIMPLIS, ANSYS or COMSOL needs your own installation
+and licence of that tool.
 
 ```sh
-python -m pip install -e ".[dev]"
 python -m pip install -r pe-python-control-analysis/requirements.txt
 ```
 
 ## Usage
 
-```sh
-aipe-sim doctor                                   # locate and numerically qualify ngspice
-aipe-sim dab run --analytic-start --out runs/dab-level1   # ideal 10 kW DAB: netlist, ngspice run, HDF5 waveforms, summary.json
-python pe-python-control-analysis/scripts/buck_control.py --output buck-result.json
-python -m pytest -q tests/                        # solver tests skip when ngspice is absent
-```
-
-`aipe-sim dab run` exits 0 only for a valid periodic steady state (1: solver failed, 2: completed but not
-valid). Without `--analytic-start` the default circuit starts from zero current and needs about 130 cycles
-(`--cycles 130`) to settle. The layout of `waveforms.h5` is specified in
-[docs/waveform-dataset.md](docs/waveform-dataset.md).
-
 To use a skill in Codex, copy its folder into your skills directory and invoke it by name, for example
 `Use $pe-ngspice-switching-validation to check this switching netlist`; see
 [docs/development.md](docs/development.md).
+
+```sh
+python pe-python-control-analysis/scripts/buck_control.py --output buck-result.json
+python scripts/validate_skills.py                 # skill folders, skills.json, README freshness, version
+python -m unittest discover -s tests -v           # the ngspice example is skipped when ngspice is absent
+```
 
 ## Skill catalogue
 
@@ -164,9 +159,10 @@ To use a skill in Codex, copy its folder into your skills directory and invoke i
 {planned_section}
 ## Project Information
 
-- Version: {version} (`pyproject.toml`, package `aipe-simulation-skills`)
-- Status: Alpha (package classifier `Development Status :: 3 - Alpha`; `aipe.yaml` maturity `usable`).
-  CAD, PCB and FEA skills are scaffolds, MCP connectors are evaluated only, no hardware validation is claimed
+- Version: {version} (`VERSION`)
+- Status: Alpha (`aipe.yaml` maturity `usable`). CAD, PCB and FEA skills are scaffolds, MCP connectors are
+  evaluated only, the proprietary-tool skills have not been executed by this repository, and no hardware
+  validation is claimed
 - Developer: Fulong Li
 - Organisation: Spirit Connect / AIPE Labs
 - License: MIT ([LICENSE](LICENSE)). Third-party tools and vendor device models keep their own licences and
@@ -175,11 +171,8 @@ To use a skill in Codex, copy its folder into your skills directory and invoke i
 
 ## Documentation
 
-- [Using and adding skills, conventions, README regeneration and CI](docs/development.md)
-- [Architecture: package modules, skill layout and CLI](docs/architecture.md)
-- [Executed 10 kW DAB benchmark and model lessons](docs/dab-models.md) ·
-  [SPS control specification](docs/dab-sps-control-spec.md)
-- [Waveform dataset format (`waveforms.h5`)](docs/waveform-dataset.md)
+- [Using and adding skills, conventions, README regeneration, CI and releases](docs/development.md)
+- [Architecture: skill layout and what this repository does not contain](docs/architecture.md)
 - [Validation record: what has been executed, where, and how to repeat it](docs/validation.md)
 - [Tool policy and capability matrix](docs/tool-policy.md) · [Core mapping](docs/core-mapping.md) ·
   [Review of November 2026: open problems and proposals](docs/review-2026-11.md)

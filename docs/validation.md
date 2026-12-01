@@ -2,6 +2,21 @@
 
 What has actually been executed, where, and how to repeat it. Newest first.
 
+## v0.3.0 (2026-12-01): skills only
+
+The Python package and its tests moved to AIPE-Electrical-Design v0.3.0; the record of the executed
+dual-active-bridge simulation continues in that repository's `docs/validation.md`, which also carries the
+v0.2.1 record below. What this repository still executes:
+
+| Check | Where | Result |
+| --- | --- | --- |
+| `python scripts/validate_skills.py` | CI, every push | 13 skill folders, `skills.json`, README freshness, version against changelog, no reference to the moved package |
+| `tests/test_metadata.py` (3 tests) | CI, every push | catalogue rules and deterministic README |
+| `tests/test_open_examples.py` (3 tests) | CI, every push, with python-control 0.10.2 and the Ubuntu ngspice package | buck loop invariants; the ideal buck netlist at two time steps. The job fails if the ngspice test is skipped |
+
+The v0.2.1 record below describes the state of the tag `v0.2.1` and is kept as written; the commands in it
+(`aipe-sim`, `pip install -e ".[dev,plot]"`, `tests/test_dab_level2_ngspice.py`) exist at that tag, not on `main`.
+
 ## v0.2.1 (2026-11-27): the executed DAB simulation on a clean Linux machine
 
 Question: can the ngspice simulation that the AIPE-Workflows 10 kW dual-active-bridge example relies on be

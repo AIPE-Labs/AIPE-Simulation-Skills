@@ -1,8 +1,7 @@
 name: Skills Validation
 
-# Skill metadata and README consistency only. Numerical and solver tests run in
-# tests.yml (Package tests) with the package and its dependencies installed, so
-# this job no longer duplicates them with a bare interpreter.
+# Skill metadata, README consistency and the two runnable skill examples. The Python package that used
+# to be tested here moved to AIPE-Electrical-Design in v0.3.0.
 on:
   pull_request:
   push:
@@ -27,5 +26,35 @@ jobs:
       - name: README is current
         run: git diff --exit-code README.md
 
-      - name: Validate skill folders, skills.json and README
+      - name: Validate skill folders, skills.json, README, version and stale references
         run: python scripts/validate_skills.py
+
+  skill-examples:
+    name: skill examples (python-control, ngspice)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install python-control for the buck example and pytest for the report
+        run: python -m pip install -r pe-python-control-analysis/requirements.txt pytest
+
+      - name: Install ngspice (Ubuntu package) so the netlist example executes instead of skipping
+        run: sudo apt-get update && sudo apt-get install -y ngspice
+
+      - name: Catalogue tests and skill examples
+        run: python -m pytest -q -ra tests/ --junitxml=pytest.xml
+
+      - name: No test was skipped
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("pytest.xml").getroot()
+          suite = root if root.tag == "testsuite" else root[0]
+          tests, skipped = int(suite.get("tests", 0)), int(suite.get("skipped", 0))
+          print(f"tests: {tests} collected, {skipped} skipped")
+          assert tests > 0 and skipped == 0, "the ngspice example must run on CI (ngspice installed above)"
+          PY

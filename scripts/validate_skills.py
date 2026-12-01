@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate skill folder structure and README freshness."""
+"""Validate skill folders, the catalogue, README freshness, the version and stale references."""
 
 from __future__ import annotations
 
@@ -72,8 +72,42 @@ def validate_skill(skill_md: Path) -> list[str]:
     return errors
 
 
+# The Python package moved to AIPE-Electrical-Design in v0.3.0. Outside the files that record that history,
+# nothing may still present it as part of this repository.
+REMOVED_PACKAGE_PATTERN = re.compile(r"aipe_simulation|aipe-sim\b|aipe-simulation-skills\b")
+HISTORY_FILES = {"CHANGELOG.md", "README.md", "docs/validation.md", "docs/review-2026-11.md", "docs/architecture.md",
+                 "scripts/validate_skills.py", "scripts/update_readme.py", "tests/test_metadata.py"}
+
+
+def validate_version() -> list[str]:
+    version = update_readme.repository_version()
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    if not re.search(rf"^## {re.escape(version)}(\s|$)", changelog, re.MULTILINE):
+        return [f"CHANGELOG.md has no section for version {version} (VERSION)"]
+    return []
+
+
+def validate_no_removed_package_references() -> list[str]:
+    errors = []
+    for path in sorted(ROOT.rglob("*")):
+        relative = path.relative_to(ROOT).as_posix()
+        if not path.is_file() or relative.startswith(".git/") or "__pycache__" in relative or relative in HISTORY_FILES:
+            continue
+        if path.suffix not in {".md", ".py", ".json", ".yaml", ".yml", ".toml", ".txt", ".cir", ".cfg"}:
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if REMOVED_PACKAGE_PATTERN.search(line):
+                errors.append(f"{relative}:{number}: refers to the package that moved to AIPE-Electrical-Design")
+    for gone in ("src", "pyproject.toml"):
+        if (ROOT / gone).exists():
+            errors.append(f"{gone} must not exist: this repository ships no Python package since v0.3.0")
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
+    errors.extend(validate_version())
+    errors.extend(validate_no_removed_package_references())
     skill_files = sorted(ROOT.glob("*/SKILL.md"))
     errors.extend(validate_catalogue(json.loads((ROOT / 'skills.json').read_text())))
     if not skill_files:

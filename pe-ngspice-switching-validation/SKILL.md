@@ -1,6 +1,6 @@
 ---
 name: pe-ngspice-switching-validation
-description: Build and check open ngspice switching-circuit experiments for converter waveforms, operating points and transient convergence, using the executable aipe_simulation package (dual-active-bridge generator, waveform analysis engine). Use for netlist-based circuit simulation; averaged-loop analysis and production-qualified device models require separate evidence.
+description: Build and check open ngspice switching-circuit experiments for converter waveforms, operating points and transient convergence, by hand or with the executed dual-active-bridge generator and waveform analysis of AIPE-Electrical-Design (aipe-electrical). Use for netlist-based circuit simulation; averaged-loop analysis and production-qualified device models require separate evidence.
 ---
 
 # Switching Circuit Validation with ngspice
@@ -9,27 +9,32 @@ Prefer ngspice batch netlists for an open reproducible circuit experiment. Keep
 LTspice, PLECS or SIMPLIS when requested or when a required model/dedicated solver
 needs that tool; model dialects and loss-model fidelity are not interchangeable.
 
-## Executable path (`aipe_simulation`)
+## Executable path (AIPE-Electrical-Design)
 
-This repository ships a Python package (`pip install -e .`) that turns the
-procedure below into executed, reproducible runs:
+For the dual active bridge, the procedure below exists as code in
+[AIPE-Electrical-Design](https://github.com/AIPE-Labs/AIPE-Electrical-Design)
+(package `aipe_electrical`, v0.3.0 or newer; it was part of this repository up
+to v0.2.1):
 
 ```sh
-aipe-sim doctor                                   # locate ngspice and run the RC qualification test
-aipe-sim dab default-spec > dab.yaml              # typed DabCircuitSpec in SI units
-aipe-sim dab run --spec dab.yaml --out runs/dab   # netlist -> ngspice -> HDF5 waveforms -> summary.json
-aipe-sim dab analyse --run runs/dab               # recompute metrics from the stored dataset
+pip install "aipe-electrical[sim] @ git+https://github.com/AIPE-Labs/AIPE-Electrical-Design@v0.3.0"
+aipe-electrical ngspice doctor                                   # locate ngspice and run the RC qualification test
+aipe-electrical dab-sim default-spec > dab.yaml                  # typed DabCircuitSpec in SI units
+aipe-electrical dab-sim run --spec dab.yaml --analytic-start --out runs/dab   # netlist -> ngspice -> HDF5 waveforms -> summary.json
+aipe-electrical dab-sim analyse --run runs/dab                   # recompute metrics from the stored dataset
+aipe-electrical dab-sim crosscheck --out runs/crosscheck         # compare with the analytical model, quantity by quantity
 ```
 
-`aipe_simulation.dab` generates the dual-active-bridge model (Level 1 ideal,
-Level 2 behavioural with dead time, Coss, body-diode fit, DC-link parasitics and
-RC port), `aipe_simulation.ngspice` runs the solver and parses raw files, and
-`aipe_simulation.waveforms` identifies the periodic steady state and computes
-RMS/peak currents, port powers, per-switch turn-off currents and ZVS conditions,
-volt-second balance, capacitor drift and an energy balance. Read
-`docs/dab-models.md` for conventions, executed benchmark numbers and the
-numerical lessons (operating point skipping, Coss damping, local decoupling,
-behavioural channel) that the models encode.
+It generates the dual-active-bridge model (Level 1 ideal, Level 2 behavioural
+with dead time, Coss, body-diode fit, DC-link parasitics and RC port), runs the
+solver, identifies the periodic steady state and computes RMS/peak currents,
+port powers, per-switch turn-off currents and ZVS conditions, volt-second
+balance, capacitor drift and an energy balance. Read its
+`docs/dab-simulation-models.md` for conventions, executed benchmark numbers and
+the numerical lessons (operating point skipping, Coss damping, local decoupling,
+behavioural channel) that the models encode, and use a result only when its
+`summary.json` says `valid: true`. For any other topology, follow the manual
+procedure.
 
 ## Manual procedure
 

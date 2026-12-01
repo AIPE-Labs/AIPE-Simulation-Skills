@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.3.0 — 2026-12-01
+
+This repository goes back to what its name says: usage skills for simulation tools. The Python package
+`aipe_simulation` (executed ngspice simulation of the dual active bridge, waveform analysis, control design)
+moved to [AIPE-Electrical-Design](https://github.com/AIPE-Labs/AIPE-Electrical-Design) v0.3.0, where the
+analytical model of the same converter lives and the two are now checked against each other. The code was
+taken from this repository's tag `v0.2.1` (commit `493b64a`), which remains the last revision containing it.
+
+- Removed: `src/aipe_simulation/`, `pyproject.toml` (distribution `aipe-simulation-skills`, command
+  `aipe-sim`), the package tests and their fixture, `docs/dab-models.md`, `docs/dab-sps-control-spec.md`,
+  `docs/waveform-dataset.md`, and the `Package tests` workflow. All of them continue in
+  AIPE-Electrical-Design; its `CHANGELOG.md` (0.3.0) maps every import, command and capability id.
+  In short: `import aipe_simulation...` becomes `import aipe_electrical...` after
+  `pip install "aipe-electrical[sim]"`, and `aipe-sim doctor | dab ... | control ...` becomes
+  `aipe-electrical ngspice doctor | dab-sim ... | dab-control ...`.
+- Kept: the thirteen skills, `skills.json`, the two skill examples (`pe-python-control-analysis` buck loop,
+  `pe-ngspice-switching-validation` buck netlist) with `tests/test_open_examples.py` and
+  `tests/test_metadata.py`. CI still installs python-control and ngspice for them and fails on a skip.
+- `aipe.yaml`: the capability ids `switching-circuit-simulation`, `averaged-control-analysis`,
+  `dab-switching-circuit-generation`, `waveform-analysis-engine` and `solver-tool-qualification` are no longer
+  declared here; `aipe.electrical-design` declares them. The simulation and control skills are declared as
+  `circuit-simulation-tool-usage` and `control-analysis-tool-usage`. `mechanical-packaging`,
+  `pcb-power-stage-review`, `field-analysis-problem-setup` and `digital-control-debugging` are unchanged.
+- The three skills that referred to the package (`pe-ngspice-switching-validation`,
+  `pe-python-control-analysis`, `pe-dsp-fpga-control-debug`) now point to AIPE-Electrical-Design with the new
+  commands.
+- The version lives in the file `VERSION` (there is no Python distribution any more).
+  `scripts/validate_skills.py` also checks that the changelog has a section for it and that nothing in the
+  repository still refers to the moved package outside the files that record this history.
+- `.github/workflows/release.yml`: after `Skills Validation` succeeds on `main`, creates the tag `v<version>`
+  and a GitHub Release from this changelog's section when the tag does not exist yet.
+
 ## 0.2.1 — 2026-11-27
 
 First tagged release, published from the AIPE-Labs organisation. Version 0.2.0 was never tagged; results

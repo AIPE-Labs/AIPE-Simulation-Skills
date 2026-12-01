@@ -6,21 +6,18 @@
   "domains": [
     "power-electronics"
   ],
-  "description": "Engineering-purpose simulation, control, CAD, PCB and field-analysis skills with an open-source default and preserved optional proprietary workflows, plus the executable aipe_simulation package: ngspice qualification and batch runner, dual-active-bridge switching-circuit generator (ideal and behavioural levels) and a solver-independent waveform analysis engine (HDF5 datasets, steady-state detection, per-switch metrics).",
+  "description": "Simulation-tool usage skills for power electronics: procedural workflows for circuit simulation, control analysis, digital-control debugging, CAD packaging, PCB review and field-analysis problem setup, with an open-source default and preserved optional proprietary variants. Two small runnable examples (python-control buck loop, ngspice buck netlist) belong to skills. The executable package formerly shipped here (executed dual-active-bridge ngspice simulation, waveform analysis, control design) moved to AIPE-Electrical-Design (aipe.electrical-design) in v0.3.0.",
   "status": "active",
   "maturity": "usable",
   "repository": "https://github.com/AIPE-Labs/AIPE-Simulation-Skills",
   "license": "MIT",
   "capabilities": [
-    "averaged-control-analysis",
-    "switching-circuit-simulation",
+    "circuit-simulation-tool-usage",
+    "control-analysis-tool-usage",
     "mechanical-packaging",
     "pcb-power-stage-review",
     "field-analysis-problem-setup",
-    "digital-control-debugging",
-    "dab-switching-circuit-generation",
-    "waveform-analysis-engine",
-    "solver-tool-qualification"
+    "digital-control-debugging"
   ],
   "inputs": [
     {
@@ -32,7 +29,7 @@
   "outputs": [
     {
       "name": "analysis-artifacts",
-      "description": "Model-specific numerical reports, netlists, engineering review or explicit unexecuted plans with evidence and limitations."
+      "description": "Engineering review, netlists or tool input written by following a skill, the two example reports, or explicit unexecuted plans with evidence and limitations."
     }
   ],
   "dependencies": [
@@ -52,9 +49,7 @@
       "id": "python",
       "name": "Python",
       "capabilities": [
-        "dab-switching-circuit-generation",
-        "numerical-analysis",
-        "waveform-analysis-engine"
+        "numerical-analysis"
       ],
       "licence_class": "open_source",
       "optional": false,
@@ -69,7 +64,7 @@
       ],
       "url": "https://www.python.org/",
       "limitations": [
-        "Python 3.10+ for examples and validation."
+        "Python 3.10+ for the two examples and the validation scripts."
       ]
     },
     {
@@ -97,10 +92,7 @@
       "id": "ngspice",
       "name": "ngspice",
       "capabilities": [
-        "dab-switching-circuit-generation",
-        "solver-tool-qualification",
-        "switching-circuit-simulation",
-        "waveform-analysis-engine"
+        "circuit-simulation-tool-usage"
       ],
       "licence_class": "open_source",
       "optional": true,
@@ -115,8 +107,8 @@
       ],
       "url": "https://ngspice.sourceforge.io/",
       "limitations": [
-        "Executed Level 1 (ideal) and Level 2 (behavioural) DAB models with analytical cross-checks; manufacturer device models (Level 3) are not executed and need per-model compatibility review.",
-        "Windows portable build is not on PATH: set AIPE_NGSPICE or AIPE_TOOLS_DIR."
+        "One ideal switched buck netlist is executed (Ubuntu CI, two time steps). The executed dual-active-bridge models are in AIPE-Electrical-Design.",
+        "Manufacturer device models are not executed and need per-model compatibility and licence review."
       ]
     },
     {
@@ -277,7 +269,7 @@
       "id": "ltspice",
       "name": "LTspice",
       "capabilities": [
-        "switching-circuit-simulation"
+        "circuit-simulation-tool-usage"
       ],
       "licence_class": "free_proprietary",
       "optional": true,
@@ -342,7 +334,7 @@
       "id": "simetrix-simplis",
       "name": "SIMetrix / SIMPLIS",
       "capabilities": [
-        "switching-circuit-simulation"
+        "circuit-simulation-tool-usage"
       ],
       "licence_class": "commercial",
       "optional": true,
@@ -448,35 +440,26 @@
     "evidence": [
       "tests/test_open_examples.py",
       "tests/test_metadata.py",
-      "docs/validation.md",
-      "tests/test_dab_ngspice.py",
-      "tests/test_dab_level2_ngspice.py",
-      "tests/test_dab_spec_netlist.py",
-      "tests/test_metrics.py",
-      "tests/test_steady_state.py",
-      "tests/test_rawfile.py",
-      "tests/test_gating.py",
-      "tests/test_dataset.py",
-      "docs/dab-models.md"
+      "scripts/validate_skills.py",
+      "docs/validation.md"
     ],
     "limitations": [
-      "Solver tests (pytest marker 'solver') execute on every push against the Ubuntu ngspice package (ngspice 42) and were also run against ngspice 47 on Windows; they are skipped locally when ngspice is absent. Agreement between the two is recorded in docs/validation.md.",
-      "Executed DAB simulations are Level 1 ideal and Level 2 behavioural models with datasheet-sourced parameters; no manufacturer SPICE model (Level 3) has been executed or validated.",
+      "Executed by this repository: the python-control buck example and one ideal ngspice buck netlist (Ubuntu CI installs ngspice 42 and fails if the test is skipped), plus skill-catalogue validation. Everything else is written procedure.",
       "Skills for LTspice, PLECS, MATLAB/Simulink, SIMetrix/SIMPLIS, ANSYS and COMSOL are written procedures only: this repository bundles no vendor software, models or libraries and has not executed those tools.",
       "FreeCAD, KiCad, FEA solvers and MCP connectors are not executed by this repository; their skills remain procedural guidance.",
-      "No measurements or full Engineering State round-trip adapter claimed; AIPE-Workflows maps the run outputs into Core evidence."
+      "The executed dual-active-bridge simulation, waveform analysis and control baseline that versions up to 0.2.1 contained are provided by AIPE-Electrical-Design from its v0.3.0.",
+      "No measurements or full Engineering State round-trip adapter claimed."
     ]
   },
   "documentation": [
     "README.md",
     "docs/tool-policy.md",
     "docs/core-mapping.md",
+    "docs/architecture.md",
+    "docs/development.md",
     "skills.json",
     "docs/validation.md",
-    "docs/dab-models.md",
-    "docs/waveform-dataset.md",
-    "CHANGELOG.md",
-    "pyproject.toml"
+    "CHANGELOG.md"
   ],
   "extensions": {
     "aipe.skills": {

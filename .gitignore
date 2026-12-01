@@ -9,5 +9,5 @@ __pycache__/
 build/
 dist/
 
-# Run directories written by aipe-sim (netlists, logs, raw data, HDF5 waveforms)
+# Run directories of simulations made while following a skill (netlists, logs, raw data, waveforms)
 runs/
