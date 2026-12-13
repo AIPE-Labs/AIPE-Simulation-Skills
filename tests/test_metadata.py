@@ -32,6 +32,13 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(update_readme.generate(), update_readme.generate())
         self.assertEqual(update_readme.generate(), (ROOT / "README.md").read_text(encoding="utf-8"))
 
+    def test_list_skills_prints_every_skill_once(self):
+        import list_skills
+
+        rows = list_skills.rows()
+        self.assertEqual([row[0] for row in rows], [skill["id"] for skill in self.data["skills"]])
+        self.assertTrue(all(len(row) == 4 and all(row) for row in rows))
+
 
 if __name__ == "__main__":
     unittest.main()

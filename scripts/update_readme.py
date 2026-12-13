@@ -149,6 +149,7 @@ To use a skill in Codex, copy its folder into your skills directory and invoke i
 
 ```sh
 python pe-python-control-analysis/scripts/buck_control.py --output buck-result.json
+python scripts/list_skills.py                     # the thirteen skills as a table
 python scripts/validate_skills.py                 # skill folders, skills.json, README freshness, version
 python -m unittest discover -s tests -v           # the ngspice example is skipped when ngspice is absent
 ```

@@ -44,6 +44,7 @@ To use a skill in Codex, copy its folder into your skills directory and invoke i
 
 ```sh
 python pe-python-control-analysis/scripts/buck_control.py --output buck-result.json
+python scripts/list_skills.py                     # the thirteen skills as a table
 python scripts/validate_skills.py                 # skill folders, skills.json, README freshness, version
 python -m unittest discover -s tests -v           # the ngspice example is skipped when ngspice is absent
 ```
@@ -68,7 +69,7 @@ python -m unittest discover -s tests -v           # the ngspice example is skipp
 
 ## Project Information
 
-- Version: 0.3.0 (`VERSION`)
+- Version: 0.3.1 (`VERSION`)
 - Status: Alpha (`aipe.yaml` maturity `usable`). CAD, PCB and FEA skills are scaffolds, MCP connectors are
   evaluated only, the proprietary-tool skills have not been executed by this repository, and no hardware
   validation is claimed
