@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.1 — 2026-12-13
+
+Manifest and one helper script; the thirteen skills are unchanged.
+
+- `aipe.yaml` declares how to start (`quickstart`) and what the collection is for (`tasks`), so the AIPE
+  Registry index no longer shows this repository as "missing: install, self_test". There is no package to
+  install: the start is a shallow clone of the release tag, the self-test is `scripts/validate_skills.py`
+  run from that clone, and the first command lists the skills.
+- New `scripts/list_skills.py`: prints `skills.json` as a table (skill, access, tools it names, open
+  alternative). Standard library only.
+- `aipe.yaml` states what the self-test does not show: it checks that skill folders, `skills.json`, README
+  and version agree; it runs no simulation tool and says nothing about engineering correctness.
+
 ## 0.3.0 — 2026-12-01
 
 This repository goes back to what its name says: usage skills for simulation tools. The Python package

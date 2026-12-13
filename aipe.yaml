@@ -445,6 +445,7 @@
     ],
     "limitations": [
       "Executed by this repository: the python-control buck example and one ideal ngspice buck netlist (Ubuntu CI installs ngspice 42 and fails if the test is skipped), plus skill-catalogue validation. Everything else is written procedure.",
+      "The quickstart self-test (scripts/validate_skills.py) checks that the thirteen skill folders, skills.json, README and version agree. A pass does not show that any simulation tool is installed or that a skill's procedure gives a correct engineering result.",
       "Skills for LTspice, PLECS, MATLAB/Simulink, SIMetrix/SIMPLIS, ANSYS and COMSOL are written procedures only: this repository bundles no vendor software, models or libraries and has not executed those tools.",
       "FreeCAD, KiCad, FEA solvers and MCP connectors are not executed by this repository; their skills remain procedural guidance.",
       "The executed dual-active-bridge simulation, waveform analysis and control baseline that versions up to 0.2.1 contained are provided by AIPE-Electrical-Design from its v0.3.0.",
@@ -466,5 +467,63 @@
       "catalogue": "skills.json",
       "metadata_version": "0.1.0"
     }
-  }
+  },
+  "quickstart": {
+    "install": "git clone --depth 1 --branch v0.3.1 https://github.com/AIPE-Labs/AIPE-Simulation-Skills",
+    "requires": [
+      "python>=3.10",
+      "git",
+      "the simulation tool a skill names, only when that skill is followed (ngspice, python-control, KiCad, FreeCAD, an open field solver, or a commercial tool); none is needed for the commands here"
+    ],
+    "self_test": "python AIPE-Simulation-Skills/scripts/validate_skills.py",
+    "first_command": "python AIPE-Simulation-Skills/scripts/list_skills.py",
+    "entry_points": [
+      {
+        "kind": "documentation",
+        "url": "https://github.com/AIPE-Labs/AIPE-Simulation-Skills/blob/v0.3.1/README.md"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "task": "Follow a written procedure for a switching-converter circuit simulation in ngspice, LTspice, PLECS, SIMetrix/SIMPLIS or Simulink",
+      "capability": "circuit-simulation-tool-usage",
+      "next": [
+        "aipe.electrical-design"
+      ]
+    },
+    {
+      "task": "Analyse an averaged converter control loop with python-control, or debug loop stability in PLECS or LTspice",
+      "capability": "control-analysis-tool-usage",
+      "next": [
+        "aipe.electrical-design"
+      ]
+    },
+    {
+      "task": "Port and debug a converter control loop on a DSP, MCU or FPGA: ADC and PWM timing, fixed-point scaling, latency",
+      "capability": "digital-control-debugging",
+      "next": []
+    },
+    {
+      "task": "Choose and set up a finite-element field analysis for a converter part: physics, boundary conditions, convergence plan",
+      "capability": "field-analysis-problem-setup",
+      "next": [
+        "aipe.field-simulation"
+      ]
+    },
+    {
+      "task": "Review a converter power-stage PCB in KiCad: current paths, gate loop, creepage, ERC and DRC evidence",
+      "capability": "pcb-power-stage-review",
+      "next": [
+        "aipe.pcb-agent"
+      ]
+    },
+    {
+      "task": "Plan converter mechanical packaging in FreeCAD: envelope, mounting, keep-outs, interference checks",
+      "capability": "mechanical-packaging",
+      "next": [
+        "aipe.cad-agent"
+      ]
+    }
+  ]
 }
